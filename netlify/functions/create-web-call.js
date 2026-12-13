@@ -7,7 +7,7 @@ exports.handler = async function (event) {
     return { statusCode: 500, body: JSON.stringify({ error: "Server not configured" }) };
   }
   try {
-    const resp = await fetch("https://api.retellai.com/v2/create-web-call", {
+    const resp = await fetch("https://api.retellai.com/v3/create-web-call", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + apiKey,
@@ -22,7 +22,7 @@ exports.handler = async function (event) {
     return {
       statusCode: 200,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ access_token: data.access_token, call_id: data.call_id })
+      body: JSON.stringify(data)
     };
   } catch (e) {
     return { statusCode: 502, body: JSON.stringify({ error: String(e) }) };
