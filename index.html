@@ -33,8 +33,8 @@
     </div>
   </div>
 
-<script src="https://cdn.jsdelivr.net/npm/retell-client-js-sdk@2.0.7/dist/retell-client.min.js"></script>
-<script>
+<script type="module">
+  import { RetellWebClient } from "https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.0/+esm";
   const btn = document.getElementById('callBtn');
   const statusEl = document.getElementById('status');
   const client = new RetellWebClient();
@@ -60,7 +60,7 @@
       const r = await fetch('/.netlify/functions/create-web-call', { method: 'POST' });
       const data = await r.json();
       if (!r.ok || !data.access_token) throw new Error('no token');
-      await client.startCall({ accessToken: data.access_token });
+      await client.startCall({ accessToken: data.access_token, callId: data.call_id, transport: data.transport, iceServers: data.ice_servers });
       live = true;
       btn.disabled = false;
       btn.classList.add('live');
