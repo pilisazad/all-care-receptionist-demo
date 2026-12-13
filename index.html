@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talk to the All Care Dentistry AI Receptionist</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #0e2a23; color: #f5f1e8; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { max-width: 520px; width: 100%; background: #12362c; border: 1px solid #2a5a4a; border-radius: 16px; padding: 36px 30px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+  h1 { font-size: 26px; line-height: 1.25; margin-bottom: 10px; }
+  .sub { font-family: Arial, sans-serif; font-size: 15px; color: #cfd8d2; line-height: 1.55; margin-bottom: 26px; }
+  #callBtn { font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; background: #c9a24b; color: #12241e; border: none; border-radius: 999px; padding: 16px 34px; cursor: pointer; width: 100%; }
+  #callBtn:disabled { opacity: .55; cursor: wait; }
+  #callBtn.live { background: #b3402e; color: #fff; }
+  #status { font-family: Arial, sans-serif; font-size: 14px; color: #a9beb4; margin-top: 18px; min-height: 20px; line-height: 1.5; }
+  .tips { font-family: Arial, sans-serif; font-size: 13px; color: #8fa89c; margin-top: 22px; line-height: 1.6; text-align: left; }
+  .tips b { color: #cfd8d2; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Talk to All Care Dentistry's AI Receptionist</h1>
+    <p class="sub">This is a live demo. Tap the button, allow microphone access, and talk — ask about hours, services, insurance, or try booking an appointment.</p>
+    <button id="callBtn">Start Talking</button>
+    <div id="status">Ready when you are.</div>
+    <div class="tips">
+      <b>Try asking:</b><br>
+      • "What are your opening hours?"<br>
+      • "Do you take Delta Dental?"<br>
+      • "I'd like to book a cleaning next week."<br>
+      • "I have a toothache — what should I do?"
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/retell-client-js-sdk@2.0.7/dist/retell-client.min.js"></script>
+<script>
+  const btn = document.getElementById('callBtn');
+  const statusEl = document.getElementById('status');
+  const client = new RetellWebClient();
+  let live = false;
+
+  client.on('call_started', () => { statusEl.textContent = 'Connected — start speaking, the receptionist is listening.'; });
+  client.on('call_ended', () => { setIdle('Call ended. Thanks for trying the demo!'); });
+  client.on('error', (e) => { setIdle('Something went wrong. Please try again.'); console.error(e); });
+
+  function setIdle(msg) {
+    live = false;
+    btn.disabled = false;
+    btn.classList.remove('live');
+    btn.textContent = 'Start Talking';
+    if (msg) statusEl.textContent = msg;
+  }
+
+  btn.addEventListener('click', async () => {
+    if (live) { client.stopCall(); setIdle('Call ended.'); return; }
+    btn.disabled = true;
+    statusEl.textContent = 'Connecting…';
+    try {
+      const r = await fetch('/.netlify/functions/create-web-call', { method: 'POST' });
+      const data = await r.json();
+      if (!r.ok || !data.access_token) throw new Error('no token');
+      await client.startCall({ accessToken: data.access_token });
+      live = true;
+      btn.disabled = false;
+      btn.classList.add('live');
+      btn.textContent = 'End Call';
+    } catch (e) {
+      console.error(e);
+      setIdle('Could not connect. Please check your microphone and try again.');
+    }
+  });
+</script>
+</body>
+</html>
